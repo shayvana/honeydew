@@ -1,0 +1,26 @@
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Generated feed output (published by CI, not committed from dev machines)
+backend/out/
+
+# Android / Gradle
+app/.gradle/
+app/build/
+app/*/build/
+app/local.properties
+app/.idea/
+*.iml
+
+# Secrets
+.env
+.env.*
+
+# macOS
+.DS_Store
+
+# Claude Code local settings
+.claude/settings.local.json
