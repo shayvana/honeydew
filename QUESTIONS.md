@@ -1,5 +1,28 @@
 # Open questions for the human
 
+## HUMAN GATE — M2 publishing (do these, then tell me)
+
+The workflow (`.github/workflows/curate.yml`) is written and syntax-checked;
+`act`/`actionlint` aren't installed locally, so verification is by manual
+dispatch — steps 5–6 below:
+
+1. Create a GitHub repo named `honeydew`. **Must be public** unless you're on
+   a paid plan — GitHub Pages isn't available on free-plan private repos.
+2. Add the remote and push `main` yourself (`git push` is deny-listed for me
+   by design): `git remote add origin git@github.com:<you>/honeydew.git &&
+   git push -u origin main`
+3. Repo Settings → Pages → "Build and deployment" → Source: **GitHub Actions**.
+4. Repo Settings → Secrets and variables → Actions → new secret
+   `GUARDIAN_API_KEY` (free key: https://open-platform.theguardian.com/access/).
+   No Anthropic secret needed for now.
+5. Actions tab → "Nightly curation" → **Run workflow** (manual dispatch).
+6. Confirm `https://<you>.github.io/honeydew/today.json` loads in a browser.
+7. Also export `GUARDIAN_API_KEY` in your local shell so I can run M1's real
+   `python backend/curate.py` verification.
+
+Report back: the feed URL, whether the dispatch succeeded, and any red ✗ in
+the Actions log if it didn't.
+
 ## Blocking
 
 1. **`GUARDIAN_API_KEY` still needed to finish M1.** (2026-07-23) You said

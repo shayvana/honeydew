@@ -1,0 +1,51 @@
+# Nightly curation → GitHub Pages.
+# Feed URL once Pages is enabled (source: GitHub Actions):
+#   https://<owner>.github.io/honeydew/today.json
+# Note: each deploy replaces the whole Pages site, so the published archive/
+# only holds that day's file. The app only needs today.json; long-term archive
+# persistence is a non-goal for v1.
+name: Nightly curation
+
+on:
+  schedule:
+    - cron: "0 8 * * *" # ≈ 4:00 AM ET / 1:00 AM PT, before the morning window
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  curate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r backend/requirements.txt
+      - name: Run tests
+        run: python -m pytest backend/ -q
+      - name: Curate today's article
+        run: python backend/curate.py
+        env:
+          GUARDIAN_API_KEY: ${{ secrets.GUARDIAN_API_KEY }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: backend/out
+
+  deploy:
+    needs: curate
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
