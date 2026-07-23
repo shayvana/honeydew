@@ -24,3 +24,6 @@ app/.idea/
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# JetBrains project files at repo root
+/.idea/
