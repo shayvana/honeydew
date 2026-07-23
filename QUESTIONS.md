@@ -1,31 +1,24 @@
 # Open questions for the human
 
-## Blocking (needed before M1's real run)
+## Blocking
 
-1. **API keys are not set in the environment.** Please set both, e.g. in your
-   shell profile or an `.env` you export before running me:
-   - `GUARDIAN_API_KEY` — free key from https://open-platform.theguardian.com/access/
-   - `ANTHROPIC_API_KEY` — from https://console.anthropic.com/
-   Note: M1's *mocked* test suite can be built and run without them; only the
-   final real `python backend/curate.py` verification run is blocked.
+1. **`GUARDIAN_API_KEY` still needed to finish M1.** (2026-07-23) You said
+   you'd add tokens later — noted. Everything in M1 is built and tested against
+   mocks; the roadmap box stays unchecked until one real
+   `python backend/curate.py` run succeeds with your key. Get a free key at
+   https://open-platform.theguardian.com/access/ and tell me when it's set.
+   `ANTHROPIC_API_KEY` is no longer needed for now (LLM scoring + quiz
+   deferred by your 2026-07-23 decision).
 
-## Non-blocking (answer when convenient — I'll proceed with the ASSUMED defaults)
+## Decisions log
 
-2. **Nightly cron time for the curation job (M2).** The article must be
-   published before your morning window opens (default 05:00 local). ASSUMED
-   default: **08:00 UTC** (≈ 4:00 AM ET / 1:00 AM PT), which lands before a US
-   morning for both coasts. If you're not in a US timezone, tell me yours and
-   I'll shift it.
+- (2026-07-23, human) Defer all Anthropic usage. Article selection = simple
+  deterministic heuristic; quiz = single free-text "What did you learn today?"
+  prompt (backend ships `quiz: []`). SPEC.md updated; LLM versions kept in
+  spec as *Deferred*.
+- (2026-07-23, human) Approved assumed defaults: cron 08:00 UTC; GitHub Pages
+  via actions; `date` = UTC run date with app accepting today-or-yesterday.
 
-3. **Publishing mechanism (M2).** ASSUMED default: GitHub Pages via the
-   official actions (`upload-pages-artifact` + `deploy-pages`) serving
-   `backend/out/`, so the feed URL becomes
-   `https://<your-user>.github.io/honeydew/today.json`. The alternative (commit
-   to a `feed` branch, serve via raw.githubusercontent.com) has no CDN caching
-   guarantees and uglier URLs. Object if you prefer the branch approach.
+## Non-blocking
 
-4. **Meaning of the `date` field in today.json.** ASSUMED default: the UTC date
-   at the moment the curation job runs. Since the job runs at 08:00 UTC, that
-   equals the US-local date of the morning it serves. The app-side gate (M4)
-   will treat an article as "today's" if its date matches the device's local
-   date OR the day before (so a UTC/local mismatch never bricks the morning).
+(none open)

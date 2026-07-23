@@ -21,18 +21,23 @@ link to the original article in the reader UI).
    (`show-fields=headline,byline,body,wordcount`), from sections: world,
    us-news, science, technology, business, environment. Exclude liveblogs and
    pieces under 600 or over 2,500 words.
-2. Score candidates with a single Anthropic API call (model:
-   `claude-sonnet-4-6`): pass the candidate headlines + first paragraphs, ask
-   for the best pick scored on:
-   - (a) substantive and self-contained,
-   - (b) still relevant tomorrow morning,
-   - (c) informative rather than alarming — this is the first thing someone
-     reads on waking,
-   - (d) broad general-interest appeal.
-   Require strict JSON output.
-3. Second Anthropic API call with the winner's full text: generate exactly 3
-   multiple-choice comprehension questions (4 options each, one correct),
-   answerable only by someone who actually read the article. Strict JSON output.
+2. Pick the day's article. **Interim (human decision 2026-07-23): no Anthropic
+   usage yet.** Selection is a deterministic heuristic (word count closest to
+   ~1,200; stable tie-break) implemented behind a `pick_best(candidates)`
+   strategy function, so the LLM scorer below can be slotted in later without
+   restructuring.
+   *Deferred LLM version:* single Anthropic call (model `claude-sonnet-4-6`),
+   candidate headlines + first paragraphs, scored on (a) substantive and
+   self-contained, (b) still relevant tomorrow morning, (c) informative rather
+   than alarming, (d) broad general-interest appeal. Strict JSON output.
+3. Quiz. **Interim (same decision): no generated quiz.** `today.json` ships
+   `"quiz": []`; an empty quiz means the app's post-reader step is a single
+   free-text reflection prompt — "What did you learn today?" — requiring a
+   non-empty answer (see Gate UI).
+   *Deferred LLM version:* second Anthropic call with the winner's full text →
+   exactly 3 multiple-choice comprehension questions (4 options each, one
+   correct), answerable only by someone who actually read the article. Strict
+   JSON output.
 4. Write `backend/out/today.json` AND `backend/out/archive/YYYY-MM-DD.json`.
 
 ### today.json schema
@@ -86,9 +91,11 @@ around it.
    estimated read time. Completion requires BOTH scroll-to-bottom AND a minimum
    dwell time of `max(90s, wordCount / 250 words-per-minute * 60 * 0.6)`.
    A subtle progress indicator is fine; no skip button in v1.
-2. *Quiz:* the 3 questions, one at a time. A wrong answer returns the user to
-   the reader (scroll position preserved) with a gentle message. All 3 correct
-   → complete.
+2. *Quiz:* if `quiz` is non-empty: the 3 questions, one at a time; a wrong
+   answer returns the user to the reader (scroll position preserved) with a
+   gentle message; all 3 correct → complete. If `quiz` is empty (current
+   interim mode): a single free-text prompt — "What did you learn today?" —
+   completion requires a non-empty answer (stored locally only).
 3. *Done:* "You're set for the morning" + current streak count. Sets today's
    completed flag. Auto-dismisses after a few seconds or on tap.
 
